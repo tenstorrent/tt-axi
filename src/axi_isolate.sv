@@ -92,7 +92,7 @@ module axi_isolate #(
 
   // Match the inner counter capacity to the terminating demux.
   localparam int unsigned DemuxLookBits   = 32'd1;
-  localparam int unsigned DemuxCntWidth   = cf_math_pkg::idx_width(NumPending);
+  localparam int unsigned DemuxCntWidth   = cc_pkg::idx_width(NumPending);
   localparam int unsigned DemuxMaxPending =
       (32'd1 << DemuxLookBits) * ((32'd1 << DemuxCntWidth) - 32'd1);
   localparam int unsigned InnerPending    =

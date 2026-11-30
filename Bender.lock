@@ -1,6 +1,6 @@
 packages:
   common_cells:
-    revision: 047e2879615b4c28edc73c9d3ac69acc2764704e
+    revision: 749395d582e61dff4762f7503c2f5aebb46db74b
     version: null
     source:
       Git: https://github.com/tenstorrent/tt-common_cells.git

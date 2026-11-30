@@ -625,7 +625,8 @@ module synth_axi_isolate #(
     .slv        ( axi[0]   ), // slave port
     .mst        ( axi[1]   ), // master port
     .isolate_i  ( isolate  ), // isolate master port from slave port
-    .isolated_o ( isolated )  // master port is isolated from slave port
+    .isolated_o ( isolated ), // master port is isolated from slave port
+    .flush_i    ( 1'b0     )
   );
 endmodule
 
