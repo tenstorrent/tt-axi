@@ -46,7 +46,6 @@ module axi5_lite_mux_brcst #(
 ) (
   input  logic                       clk_i,    // Clock
   input  logic                       rst_ni,   // Asynchronous reset active low
-  input  logic                       test_i,   // Test Mode enable
   // slave ports (AXI4-Lite inputs), connect master modules here
   input  axi_req_t  [NoSlvPorts-1:0] slv_reqs_i,
   output axi_resp_t [NoSlvPorts-1:0] slv_resps_o,
@@ -295,7 +294,7 @@ module axi5_lite_mux_brcst #(
       .clk_i     ( clk_i        ),
       .rst_ni    ( rst_ni       ),
       .flush_i   ( 1'b0         ),
-      .testmode_i( test_i       ),
+      .testmode_i( 1'b0       ),
       .full_o    ( w_fifo_full  ),
       .empty_o   ( w_fifo_empty ),
       .usage_o   (              ),
@@ -538,7 +537,6 @@ module axi5_lite_mux_brcst_intf #(
 ) (
   input  logic    clk_i,                // Clock
   input  logic    rst_ni,               // Asynchronous reset active low
-  input  logic    test_i,               // Testmode enable
   AXI5_LITE.Slave  slv [NoSlvPorts-1:0], // slave ports
   AXI5_LITE.Master mst                   // master port
 );
@@ -589,7 +587,6 @@ module axi5_lite_mux_brcst_intf #(
   ) i_axi_mux (
     .clk_i,  // Clock
     .rst_ni, // Asynchronous reset active low
-    .test_i, // Test Mode enable
     .slv_reqs_i  ( slv_reqs  ),
     .slv_resps_o ( slv_resps ),
     .mst_req_o   ( mst_req   ),

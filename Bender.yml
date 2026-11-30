@@ -2,8 +2,9 @@ package:
   name: axi
   authors:
     # Alphabetically ordered by last name (maintainers first)
-    - "Thomas Benz <tbenz@iis.ee.ethz.ch>" # current maintainer
-    - "Michael Rogenmoser <michaero@iis.ee.ethz.ch>" # current maintainer
+    - "Chen Wu <chenwu@iis.ee.ethz.ch>" # current maintainer
+    - "Niccolo Giuliani <niccolo.giuliani@chips.it>" # current maintainer
+    - "Thomas Benz <tbenz@iis.ee.ethz.ch>"
     - "Matheus Cavalcante <matheusd@iis.ee.ethz.ch>"
     - "Tim Fischer <fischeti@iis.ee.ethz.ch>"
     - "Noah Huetter <huettern@ethz.ch>"
@@ -11,6 +12,7 @@ package:
     - "Andreas Kurth <akurth@iis.ee.ethz.ch>"
     - "Stefan Mach <smach@iis.ee.ethz.ch>"
     - "Samuel Riedel <sriedel@iis.ee.ethz.ch>"
+    - "Michael Rogenmoser <michaero@iis.ee.ethz.ch>"
     - "Wolfgang Rönninger <wroennin@iis.ee.ethz.ch>"
     - "Paul Scheffler <paulsc@iis.ee.ethz.ch>"
     - "Fabian Schuiki <fschuiki@iis.ee.ethz.ch>"
@@ -18,10 +20,13 @@ package:
     - "Nils Wistoff <nwistoff@iis.ee.ethz.ch>"
     - "Florian Zaruba <zarubaf@iis.ee.ethz.ch>"
 
+remotes:
+  pulp: https://github.com/pulp-platform
+
 dependencies:
-  common_cells: { git: "https://github.com/tenstorrent/tt-common_cells.git", rev: "aa7f76b91d6173db517e01ffa91dd9a3372da447" }
-  common_verification: { git: "https://github.com/pulp-platform/common_verification.git", version: 0.2.5 }
-  tech_cells_generic:  { git: "https://github.com/pulp-platform/tech_cells_generic.git", version: 0.2.2 }
+  common_cells: { git: "https://github.com/tenstorrent/tt-common_cells.git", rev: "047e2879615b4c28edc73c9d3ac69acc2764704e" }
+  common_verification: 0.2.5
+  tech_cells_generic: { git: "https://github.com/pulp-platform/tech_cells_generic.git", rev: 55cb54513e2d426be5992d311cb9d5dbcad10c78 }
 
 export_include_dirs:
   - include
@@ -100,6 +105,7 @@ sources:
   - src/axi_interleaved_xbar.sv
   - src/axi_iw_converter.sv
   - src/axi_lite_xbar.sv
+  - src/axi_to_apb.sv
   - src/axi_xbar_unmuxed.sv
   - src/axi_to_mem_banked.sv
   - src/axi_to_mem_interleaved.sv
@@ -140,6 +146,7 @@ sources:
       - test/tb_axi_lite_regs.sv
       - test/tb_axi_iw_converter.sv
       - test/tb_axi_lite_to_apb.sv
+      - test/tb_axi_to_apb.sv
       - test/tb_axi_lite_to_axi.sv
       - test/tb_axi_lite_xbar.sv
       - test/tb_axi_modify_address.sv
