@@ -1,6 +1,6 @@
 CAPI=2:
 
-name: pulp-platform.org::axi:0.39.9
+name: pulp-platform.org::axi:0.39.11
 description: AXI SystemVerilog synthesizable IP modules and verification infrastructure for high-performance on-chip communication.
 license: SHL-0.51
 
@@ -15,12 +15,19 @@ filesets:
       # Level 0
       - src/axi_pkg.sv
       # Level 1
+      - src/axi_demux_id_counters.sv
       - src/axi_intf.sv
       # Level 2
+      - src/axi5_lite_demux.sv
+      - src/axi5_lite_demux_brcst.sv
+      - src/axi5_lite_mux.sv
+      - src/axi5_lite_mux_brcst.sv
+      - src/axi5_lite_to_axi5.sv
       - src/axi_atop_filter.sv
       - src/axi_burst_splitter_gran.sv
       - src/axi_burst_unwrap.sv
       - src/axi_bus_compare.sv
+      - src/axi_cdc_clearable.sv
       - src/axi_cdc_dst.sv
       - src/axi_cdc_src.sv
       - src/axi_cut.sv
@@ -30,6 +37,7 @@ filesets:
       - src/axi_dw_upsizer.sv
       - src/axi_fifo.sv
       - src/axi_fifo_delay_dyn.sv
+      - src/axi_hidestrb.sv
       - src/axi_id_remap.sv
       - src/axi_id_prepend.sv
       - src/axi_inval_filter.sv
@@ -38,6 +46,7 @@ filesets:
       - src/axi_lite_demux.sv
       - src/axi_lite_dw_converter.sv
       - src/axi_lite_from_mem.sv
+      - src/axi_lite_isolate.sv
       - src/axi_lite_join.sv
       - src/axi_lite_lfsr.sv
       - src/axi_lite_mailbox.sv
@@ -51,6 +60,7 @@ filesets:
       - src/axi_rw_split.sv
       - src/axi_serializer.sv
       - src/axi_slave_compare.sv
+      - src/axi_spill_regs.sv
       - src/axi_throttle.sv
       - src/axi_to_detailed_mem.sv
       # Level 3
@@ -67,9 +77,12 @@ filesets:
       - src/axi_to_mem.sv
       - src/axi_zero_mem.sv
       # Level 4
+      - src/axi5_lite_xbar.sv
+      - src/axi5_lite_xbar_brcst.sv
       - src/axi_interleaved_xbar.sv
       - src/axi_iw_converter.sv
       - src/axi_lite_xbar.sv
+      - src/axi_to_apb.sv
       - src/axi_xbar_unmuxed.sv
       - src/axi_to_mem_banked.sv
       - src/axi_to_mem_interleaved.sv
@@ -84,7 +97,7 @@ filesets:
       - src/axi_xp.sv
     file_type : systemVerilogSource
     depend :
-      - ">=pulp-platform.org::common_cells:1.31.1"
+      - ">=pulp-platform.org::common_cells:1.39.0"
   benchs:
     files:
       - test/tb_axi_dw_pkg.sv
@@ -104,6 +117,7 @@ filesets:
       - test/tb_axi_lite_mailbox.sv
       - test/tb_axi_lite_regs.sv
       - test/tb_axi_lite_to_apb.sv
+      - test/tb_axi_to_apb.sv
       - test/tb_axi_lite_to_axi.sv
       - test/tb_axi_lite_xbar.sv
       - test/tb_axi_modify_address.sv

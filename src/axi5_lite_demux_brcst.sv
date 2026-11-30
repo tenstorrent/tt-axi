@@ -45,7 +45,6 @@ module axi5_lite_demux_brcst #(
 ) (
   input  logic                        clk_i,
   input  logic                        rst_ni,
-  input  logic                        test_i,
   // slave port (AXI4-Lite input), connect master module here
   input  axi_req_t                    slv_req_i,
   input  select_t                     slv_aw_select_i,
@@ -381,7 +380,7 @@ module axi5_lite_demux_brcst #(
       .clk_i      ( clk_i              ),
       .rst_ni     ( rst_ni             ),
       .flush_i    ( 1'b0               ), // not used, because AXI4-Lite no preemtion rule
-      .testmode_i ( test_i             ),
+      .testmode_i ( 1'b0             ),
       .full_o     (),
       .empty_o    (),
       .usage_o    (),
@@ -399,7 +398,7 @@ module axi5_lite_demux_brcst #(
       .clk_i      ( clk_i              ),
       .rst_ni     ( rst_ni             ),
       .flush_i    ( 1'b0               ), // not used, because AXI4-Lite no preemtion rule
-      .testmode_i ( test_i             ),
+      .testmode_i ( 1'b0             ),
       .full_o     ( w_fifo_full        ),
       .empty_o    ( w_fifo_empty       ),
       .usage_o    ( /*not used*/       ),
@@ -725,9 +724,9 @@ module axi5_lite_demux_brcst #(
   // pragma translate_off
   `ifndef VERILATOR
     initial begin: p_assertions
-      NoPorts:  assert (NoMstPorts > 0) else $fatal("Number of master ports must be at least 1!");
-      NoMstPortsIs2:  assert (NoMstPorts == 3) else $fatal("Number of master ports must be at least 3!, as the FSM was coded based on this assertion");
-      MaxTnx:   assert (MaxTrans   > 0) else $fatal("Number of transactions must be at least 1!");
+      NoPorts:  assert (NoMstPorts > 0) else $fatal(1, "Number of master ports must be at least 1!");
+      NoMstPortsIs2:  assert (NoMstPorts == 3) else $fatal(1, "Number of master ports must be at least 3!, as the FSM was coded based on this assertion");
+      MaxTnx:   assert (MaxTrans   > 0) else $fatal(1, "Number of transactions must be at least 1!");
     end
   `endif
   // pragma translate_on
@@ -754,7 +753,6 @@ module axi5_lite_demux_brcst_intf #(
 ) (
   input  logic     clk_i,               // Clock
   input  logic     rst_ni,              // Asynchronous reset active low
-  input  logic     test_i,              // Testmode enable
   input  select_t  slv_aw_select_i,     // has to be stable, when aw_valid
   input  select_t  slv_ar_select_i,     // has to be stable, when ar_valid
   AXI5_LITE.Slave   slv,                 // slave port
@@ -806,7 +804,6 @@ module axi5_lite_demux_brcst_intf #(
   ) i_axi_demux (
     .clk_i,
     .rst_ni,
-    .test_i,
     // slave Port
     .slv_req_i       ( slv_req         ),
     .slv_aw_select_i ( slv_aw_select_i ), // must be stable while slv_aw_valid_i
@@ -820,8 +817,8 @@ module axi5_lite_demux_brcst_intf #(
   // pragma translate_off
   `ifndef VERILATOR
     initial begin: p_assertions
-      AddrWidth: assert (AxiAddrWidth > 0) else $fatal("Axi Parmeter has to be > 0!");
-      DataWidth: assert (AxiDataWidth > 0) else $fatal("Axi Parmeter has to be > 0!");
+      AddrWidth: assert (AxiAddrWidth > 0) else $fatal(1, "Axi Parmeter has to be > 0!");
+      DataWidth: assert (AxiDataWidth > 0) else $fatal(1, "Axi Parmeter has to be > 0!");
     end
   `endif
   // pragma translate_on

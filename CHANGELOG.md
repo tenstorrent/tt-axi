@@ -7,6 +7,76 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## Unreleased
 
+### Added
+- `axi_to_apb`: AXI4+ATOP to APB4 bridge supporting data-width downsizing and address truncation,
+  built on `axi_to_detailed_mem`. Adds the `axi_to_apb_intf` interface variant and the
+  `tb_axi_to_apb` testbench. #431
+- `axi_dw_converter`, `axi_dw_downsizer`, `axi_dw_upsizer`: Document INCR/FIXED/WRAP burst support
+  in the module headers. #429
+- `README`: Add the missing documentation link for `axi_lite_dw_converter`. #429
+
+### Fixed
+- `axi_fifo_delay_dyn`: Fix the power-of-two check for the `Depth` parameter, which rejected valid
+  values. #399
+
+### Changed
+- Bump `common_cells` to `v2.0.0-beta.2` and `tech_cells_generic` to `v0.2.14`. All instantiated
+  common cells are renamed to their `cc_*` equivalents and their parameters updated accordingly.
+  The `vsim` compile script now builds with the `cc_no_deprecated` target. #420
+- Replace the custom `XSIM` define with the tool-predefined `XILINX_SIMULATOR` macro. #434
+
+### Removed
+- `axi_xbar_unmuxed_intf`: Remove the interface variant. Its multi-dimensional interface arrays are
+  unsupported by many tools; downstream users can trivially wrap `axi_xbar_unmuxed` themselves. #353
+- Remove the unused `test_i` port from `axi_demux`, `axi_demux_simple`, `axi_err_slv`, `axi_fifo`,
+  `axi_interleaved_xbar`, `axi_lite_demux`, `axi_lite_mailbox`, `axi_lite_mux`, `axi_lite_xbar`,
+  `axi_mux`, `axi_to_axi_lite`, `axi_to_mem_banked`, `axi_to_mem_interleaved`, `axi_to_mem_split`,
+  `axi_xbar` and `axi_xbar_unmuxed`. #420
+
+### Breaking Changes
+This release is **not backward-compatible** to `v0.39.11`:
+- `common_cells` `v2.0.0-beta.2` is now required and is not compatible with the `1.x` series.
+- `axi_xbar_unmuxed_intf` was removed.
+- The `test_i` port was removed from the modules listed above.
+
+## 0.39.11 - 2026-09-08
+
+### Added
+- `axi_id_prepend`: Support equal slave and master port ID widths. #435
+
+### Fixed
+- `axi_to_detailed_mem`: Parenthesize the per-bank read-error mask. #426
+- `axi_burst_splitter_gran`: Fix inverted bypass condition in `txn_supported`. #437
+- `axi_synth_bench`: Fix swapped AXI widths in `synth_axi_isolate`, `synth_axi_serializer` and `synth_axi_to_mem_banked`. #445
+- `axi.core`: Add the missing `axi_demux_id_counters` entry. #406
+
+### Changed
+- CI: Pin the `iic-osic-tools` image and drop the removed `--ignore-unknown-modules` yosys-slang option.
+
+## 0.39.10 - 2026-06-19
+
+### Added
+- Add core file entries required for the FuseSoC package database. #404
+- `axi_demux_id_counters`: Separate into its own module and add port. #406
+- Add `DECL` macros to be used in the parameter port list. #413
+- Add GitHub Action for Verilator lint and yosys-slang elaboration. #414
+
+### Fixed
+- Use XSIM define to remove all default disable blocks under `src`. #391
+- `axi_fifo_delay_dyn`: Correct FF macro termination. #403
+- `axi_lite_mailbox`: Fix `wstrb` AXI violation. #412
+- treewide: Fix various lint issues. #416
+- `tb_axi_xbar`: Fix queue format specifier. #417
+- `axi_to_detailed_mem_intf`: Fix user/id width. #418
+- `axi_sim_mem`, `tb_axi_xbar`: Fix elaboration issues surfaced by Verilator/yosys-slang. #414
+
+### Changed
+- `axi_xbar_unmuxed`: Exclude multidimensional interface code from Genus targets. #405
+- `axi_xbar`: Remove redundant assertions. #407
+- `axi_id_remap`: Enable non-atop writes when reads are stalled and vice versa #409
+- Replace memora with GitLab-native artifacts and rules in CI. #424
+
+
 ## 0.39.9 - 2025-11-21
 
 ### Added
