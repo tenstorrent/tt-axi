@@ -31,7 +31,7 @@ package axi_test;
     parameter time TA = 0.001ns , // stimuli application time
     parameter time TT = 0.001ns   // stimuli test time
   );
-    virtual AXI_LITE_DV #(
+    virtual AXI5_LITE_DV #(
       .AXI_ADDR_WIDTH(AW),
       .AXI_DATA_WIDTH(DW),
       .AXI_ID_WIDTH(IW),
@@ -39,7 +39,7 @@ package axi_test;
     ) axi;
 
     function new(
-      virtual AXI_LITE_DV #(
+      virtual AXI5_LITE_DV #(
         .AXI_ADDR_WIDTH(AW),
         .AXI_DATA_WIDTH(DW),
         .AXI_ID_WIDTH(IW),
@@ -1810,7 +1810,7 @@ package axi_test;
     parameter int   RESP_MIN_WAIT_CYCLES = 0,
     parameter int   RESP_MAX_WAIT_CYCLES = 20
   );
-    typedef axi_test::axi_lite_driver #(
+    typedef axi_test::axi5_lite_driver #(
       .AW(AW), .DW(DW), .IW(IW), .UW(UW), .TA(TA), .TT(TT)
     ) axi_driver_t;
 
@@ -1828,7 +1828,7 @@ package axi_test;
     logic          w_queue[$];
 
     function new(
-      virtual AXI_LITE_DV #(
+      virtual AXI5_LITE_DV #(
         .AXI_ADDR_WIDTH(AW),
         .AXI_DATA_WIDTH(DW),
         .AXI_ID_WIDTH(IW),
@@ -1989,7 +1989,7 @@ package axi_test;
     parameter int   RESP_MIN_WAIT_CYCLES = 1,
     parameter int   RESP_MAX_WAIT_CYCLES = 1
   );
-    typedef axi_test::axi_lite_driver #(
+    typedef axi_test::axi5_lite_driver #(
       .AW(AW), .DW(DW), .IW(IW), .UW(UW), .TA(TA), .TT(TT)
     ) axi_driver_t;
 
@@ -2008,7 +2008,7 @@ package axi_test;
     logic          b_queue[$];
 
     function new(
-      virtual AXI_LITE_DV #(
+      virtual AXI5_LITE_DV #(
         .AXI_ADDR_WIDTH(AW),
         .AXI_DATA_WIDTH(DW),
         .AXI_ID_WIDTH(IW),

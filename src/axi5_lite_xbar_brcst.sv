@@ -92,7 +92,7 @@ module axi5_lite_xbar_brcst #(
     full_req_t  decerr_req;
     full_resp_t decerr_resp;
 
-    addr_decode #(
+    cc_addr_decode #(
       .NoIndices  ( Cfg.NoMstPorts  ),
       .NoRules    ( Cfg.NoAddrRules ),
       .addr_t     ( addr_t          ),
@@ -107,7 +107,7 @@ module axi5_lite_xbar_brcst #(
       .default_idx_i    ( default_mst_port_i[i]      )
     );
 
-    addr_decode #(
+    cc_addr_decode #(
       .NoIndices  ( Cfg.NoMstPorts  ),
       .addr_t     ( addr_t          ),
       .NoRules    ( Cfg.NoAddrRules ),
@@ -232,7 +232,7 @@ module axi5_lite_xbar_brcst #(
     logic                   dec_b_error, dec_r_error;
 
 
-    addr_decode #(
+    cc_addr_decode #(
       .NoIndices  ( Cfg.NoSlvPorts  ),
       .addr_t     ( srcid_t         ),
       .NoRules    ( Cfg.NoIdRules   ),
@@ -247,7 +247,7 @@ module axi5_lite_xbar_brcst #(
       .default_idx_i    ( default_slv_port_i[i]      )
     );
 
-    addr_decode #(
+    cc_addr_decode #(
       .NoIndices  ( Cfg.NoSlvPorts  ),
       .addr_t     ( srcid_t         ),
       .NoRules    ( Cfg.NoIdRules   ),

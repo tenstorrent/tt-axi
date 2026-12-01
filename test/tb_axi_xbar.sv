@@ -74,6 +74,7 @@ module tb_axi_xbar #(
     AxiIdWidthSlvPorts: TbAxiIdWidthMasters,
     AxiIdUsedSlvPorts:  TbAxiIdUsed,
     UniqueIds:          TbUniqueIds,
+    SelHashIds:         1'b0,
     AxiAddrWidth:       TbAxiAddrWidth,
     AxiDataWidth:       TbAxiDataWidth,
     NoAddrRules:        TbNumSlaves
