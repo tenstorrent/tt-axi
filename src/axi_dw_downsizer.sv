@@ -313,6 +313,7 @@ module axi_dw_downsizer #(
   id_queue #(
     .ID_WIDTH(AxiIdWidth ),
     .CAPACITY(AxiMaxReads),
+    .FULL_BW (1'b1       ),
     .data_t  (tran_id_t  )
   ) i_read_id_queue (
     .clk_i           (clk_i           ),
