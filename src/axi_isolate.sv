@@ -31,9 +31,9 @@
 ///
 /// ## Response
 ///
-/// If the `TerminateTransaction` parameter is set to `1'b1`, the module will return `SLVERR`
-/// responses for incoming transactions while the module isolates.  The data returned on the bus is
-/// `1501A7ED` (hexspeak for isolated), repeated in every 32-bit lane.
+/// If the `TerminateTransaction` parameter is set to `1'b1`, the module will return `TerminateResp`
+/// (`SLVERR` by default) for incoming transactions while the module isolates.  The data returned on
+/// the bus is `1501A7ED` (hexspeak for isolated), repeated in every 32-bit lane.
 ///
 /// If `TerminateTransaction` is set to `1'b0`, the transaction will block indefinitely until the
 /// module is de-isolated again.
@@ -43,6 +43,8 @@ module axi_isolate #(
   /// Gracefully terminate all incoming transactions in case of isolation by returning proper error
   /// responses.
   parameter bit TerminateTransaction = 1'b0,
+  /// Response of a transaction terminated by the isolation.
+  parameter axi_pkg::resp_t TerminateResp = axi_pkg::RESP_SLVERR,
   /// Support atomic operations (ATOPs)
   parameter bit AtopSupport = 1'b1,
   /// Address width of all AXI4+ATOP ports
@@ -192,7 +194,7 @@ module axi_isolate #(
       .AxiIdWidth  ( AxiIdWidth           ),
       .axi_req_t   ( axi_req_t            ),
       .axi_resp_t  ( axi_resp_t           ),
-      .Resp        ( axi_pkg::RESP_SLVERR ),
+      .Resp        ( TerminateResp        ),
       .RespWidth   ( AxiDataWidth         ),
       .RespData    ( IsolateErrorData     ),
       .ATOPs       ( AtopSupport          ),
@@ -539,6 +541,7 @@ endmodule
 module axi_isolate_intf #(
   parameter int unsigned NUM_PENDING    = 32'd16,
   parameter bit TERMINATE_TRANSACTION   = 1'b0,
+  parameter axi_pkg::resp_t TERMINATE_RESP = axi_pkg::RESP_SLVERR,
   parameter bit ATOP_SUPPORT            = 1'b1,
   parameter int unsigned AXI_ID_WIDTH   = 32'd0,
   parameter int unsigned AXI_ADDR_WIDTH = 32'd0,
@@ -581,6 +584,7 @@ module axi_isolate_intf #(
   axi_isolate #(
     .NumPending           ( NUM_PENDING           ),
     .TerminateTransaction ( TERMINATE_TRANSACTION ),
+    .TerminateResp        ( TERMINATE_RESP        ),
     .AtopSupport          ( ATOP_SUPPORT          ),
     .AxiAddrWidth         ( AXI_ADDR_WIDTH        ),
     .AxiDataWidth         ( AXI_DATA_WIDTH        ),
