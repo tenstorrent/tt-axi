@@ -128,7 +128,6 @@ module tb_axi_lite_isolate #(
     ) u_dut (
         .clk_i,
         .rst_ni,
-        .test_i     ( 1'b0     ),
         .slv_req_i  ( slv_req  ),
         .slv_resp_o ( slv_resp ),
         .mst_req_o  ( mst_req  ),
