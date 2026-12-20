@@ -232,6 +232,10 @@ module axi_isolate #(
 
 // pragma translate_off
 `ifndef VERILATOR
+  initial begin
+    assert (TerminateResp inside {axi_pkg::RESP_SLVERR, axi_pkg::RESP_DECERR}) else
+      $fatal(1, "TerminateResp must be SLVERR or DECERR.");
+  end
   flush_only_while_isolating: assert property (@(posedge clk_i) disable iff (!rst_ni)
       flush_i |-> isolate_i) else
       $fatal(1, "flush_i is only supported while isolate_i is asserted");
@@ -540,14 +544,14 @@ endmodule
 ///
 /// See the documentation of the main module for the definition of ports and parameters.
 module axi_isolate_intf #(
-  parameter int unsigned NUM_PENDING    = 32'd16,
-  parameter bit TERMINATE_TRANSACTION   = 1'b0,
+  parameter int unsigned NUM_PENDING       = 32'd16,
+  parameter bit TERMINATE_TRANSACTION      = 1'b0,
   parameter axi_pkg::resp_t TERMINATE_RESP = axi_pkg::RESP_SLVERR,
-  parameter bit ATOP_SUPPORT            = 1'b1,
-  parameter int unsigned AXI_ID_WIDTH   = 32'd0,
-  parameter int unsigned AXI_ADDR_WIDTH = 32'd0,
-  parameter int unsigned AXI_DATA_WIDTH = 32'd0,
-  parameter int unsigned AXI_USER_WIDTH = 32'd0
+  parameter bit ATOP_SUPPORT               = 1'b1,
+  parameter int unsigned AXI_ID_WIDTH      = 32'd0,
+  parameter int unsigned AXI_ADDR_WIDTH    = 32'd0,
+  parameter int unsigned AXI_DATA_WIDTH    = 32'd0,
+  parameter int unsigned AXI_USER_WIDTH    = 32'd0
 ) (
   input  logic   clk_i,
   input  logic   rst_ni,
