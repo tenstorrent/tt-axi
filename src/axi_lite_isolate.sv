@@ -391,6 +391,8 @@ module axi_lite_isolate #(
 `ifndef VERILATOR
   initial begin
     assume (InnerPending > 0) else $fatal(1, "At least one pending transaction required.");
+    assert (TerminateResp inside {axi_pkg::RESP_SLVERR, axi_pkg::RESP_DECERR}) else
+      $fatal(1, "TerminateResp must be SLVERR or DECERR.");
   end
 `ifndef XILINX_SIMULATOR
   default disable iff (!rst_ni);

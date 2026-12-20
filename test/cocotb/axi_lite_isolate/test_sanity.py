@@ -11,9 +11,9 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
+    TERMINATE_RESP,
     dbg,
     issue_read,
     issue_write,
@@ -50,14 +50,14 @@ async def test_passthrough_and_isolated_slverr(dut):
 
     await issue_write(dut, 0x0000_3000, 0xCAFE_1000)
     await wait_until(dut, lambda: len(mon.b_events) == 2, 20, "B for isolated write")
-    assert mon.b_events[1]["resp"] == AXI_RESP_SLVERR
+    assert mon.b_events[1]["resp"] == TERMINATE_RESP
     assert slave.aw_count == 1, f"isolated write leaked downstream; {dbg(dut)}"
     dut._log.info("CHK-ISOLATED-WRITE-SLVERR: bresp=SLVERR, nothing leaked")
 
     await issue_read(dut, 0x0000_4000)
     await wait_until(dut, lambda: len(mon.r_events) == 2, 20, "R for isolated read")
     r1 = mon.r_events[1]
-    assert r1["resp"] == AXI_RESP_SLVERR and r1["data"] == ISOLATE_ERROR_DATA, f"r={r1}"
+    assert r1["resp"] == TERMINATE_RESP and r1["data"] == ISOLATE_ERROR_DATA, f"r={r1}"
     assert slave.ar_count == 1
     dut._log.info("CHK-ISOLATED-READ-SLVERR: rresp=SLVERR, rdata=0x1501A7ED")
 

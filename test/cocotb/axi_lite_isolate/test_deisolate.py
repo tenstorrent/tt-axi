@@ -19,10 +19,10 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
     ST_DRAIN,
+    TERMINATE_RESP,
     ar_unaccepted,
     aw_unaccepted,
     dbg,
@@ -87,7 +87,7 @@ async def test_deisolate_parked_aw_at_err(dut):
     await aw2_task
     await issue_w(dut, 0xDE15_0002)
     await wait_until(dut, lambda: len(mon.b_events) == 2, 30, "both SLVERR responses")
-    assert [e["resp"] for e in mon.b_events] == [AXI_RESP_SLVERR, AXI_RESP_SLVERR], (
+    assert [e["resp"] for e in mon.b_events] == [TERMINATE_RESP, TERMINATE_RESP], (
         f"b_events={mon.b_events}"
     )
     assert slave.aw_count == 0, f"parked write leaked downstream; {dbg(dut)}"
@@ -141,7 +141,7 @@ async def test_deisolate_parked_ar_at_err(dut):
     dut.slv_r_ready_i.value = 1
     await rd2_task
     await wait_until(dut, lambda: len(mon.r_events) == 2, 60, "both SLVERR reads")
-    assert [e["resp"] for e in mon.r_events] == [AXI_RESP_SLVERR, AXI_RESP_SLVERR], (
+    assert [e["resp"] for e in mon.r_events] == [TERMINATE_RESP, TERMINATE_RESP], (
         f"r_events={mon.r_events}"
     )
     assert mon.r_events[1]["data"] == ISOLATE_ERROR_DATA, (

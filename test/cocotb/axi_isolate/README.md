@@ -12,17 +12,21 @@ source <python-env-with-cocotb-1.x>/bin/activate
 cd test/cocotb/axi_isolate
 make sim-vcs
 make sim-vcs DATA_WIDTH=64
+make sim-vcs TERMINATE_RESP=DECERR
 make sim-vcs MODULE=test_flush TESTCASE=test_flush_swallows_stranded_responses WAVES=1
 ```
 
 The full suite has 24 tests. The first run uses Bender to fetch
 `common_cells`. `WAVES=1` writes `tb_axi_isolate.vcd`. `DATA_WIDTH` (default
-32) sets the bench's data width and gets its own `sim_build_dw<width>`
-directory; isolated reads must carry `0x1501A7ED` in every 32-bit lane.
+32) sets the bench's data width; isolated reads must carry `0x1501A7ED` in
+every 32-bit lane. `TERMINATE_RESP` (`SLVERR` or `DECERR`, default `SLVERR`)
+sets the DUT's `TerminateResp`, and every test expects that response where
+the test names and log tags say `SLVERR`, ATOPs included. Each combination
+builds in its own `sim_build_dw<width>_<resp>` directory.
 
 ## Coverage
 
-- `test_sanity`: normal traffic and `SLVERR` responses while isolated.
+- `test_sanity`: normal traffic and `TerminateResp` responses while isolated.
 - `test_drain`: writes, reads, and partial bursts already in progress.
 - `test_select_freeze`: stable routing for requests waiting on `ready`.
 - `test_deisolate`: safe routing when isolation is removed.
@@ -50,7 +54,7 @@ That channel waits for acceptance. Therefore:
 
 The stuck endpoint must respond, or recovery must reset it and the fabric path
 holding the transaction. With `TerminateTransaction=1`, new isolated traffic
-still receives `SLVERR` and data `0x1501A7ED`. The legacy `axi_isolate_intf`
+still receives `TerminateResp` and data `0x1501A7ED`. The legacy `axi_isolate_intf`
 wrapper ties `flush_i` low.
 
 ## Files

@@ -52,12 +52,12 @@ from cocotb.triggers import (  # pyright: ignore[reportMissingImports]
 
 from helpers import (
     AXI_RESP_OKAY,
-    AXI_RESP_SLVERR,
     ISOLATE_ERROR_DATA,
     ST_DRAIN,
     ST_HOLD,
     ST_ISOLATE,
     ST_NORMAL,
+    TERMINATE_RESP,
     dbg,
     flush_active,
     issue_aw,
@@ -152,10 +152,10 @@ async def assert_buckets_popped(dut, mon, wr_id: int, rd_id: int, base: int):
     await wait_until(dut, lambda: dut.isolated_o.value == 1, 10, "re-isolation")
     await issue_write(dut, base, [0xB0C0_0000 | wr_id], txn_id=wr_id)
     await wait_until(dut, lambda: len(mon.b_of(wr_id)) == 1, 30, "same-bucket SLVERR B")
-    assert mon.b_of(wr_id)[0]["resp"] == AXI_RESP_SLVERR, f"b={mon.b_of(wr_id)}"
+    assert mon.b_of(wr_id)[0]["resp"] == TERMINATE_RESP, f"b={mon.b_of(wr_id)}"
     await issue_read(dut, base + 0x100, txn_id=rd_id, num_beats=2)
     await wait_until(dut, lambda: len(mon.r_of(rd_id)) == 2, 30, "same-bucket SLVERR R")
-    assert all(b["resp"] == AXI_RESP_SLVERR and b["data"] == ISOLATE_ERROR_DATA
+    assert all(b["resp"] == TERMINATE_RESP and b["data"] == ISOLATE_ERROR_DATA
                for b in mon.r_of(rd_id)), f"r={mon.r_of(rd_id)}"
     dut.isolate_i.value = 0
     await wait_until(dut, lambda: dut.isolated_o.value == 0, 10, "final reopen")
@@ -379,7 +379,7 @@ async def test_flush_never_responding_slave_leaks_one_bucket(dut):
     await wait_until(dut, lambda: dut.isolated_o.value == 1, 10, "second isolation")
     await issue_write(dut, 0x0000_3000, [0xDEAD_0002], txn_id=2)
     await wait_until(dut, lambda: len(mon.b_of(2)) == 1, 30, "clean-bucket SLVERR B")
-    assert mon.b_of(2)[0]["resp"] == AXI_RESP_SLVERR, f"b={mon.b_of(2)}"
+    assert mon.b_of(2)[0]["resp"] == TERMINATE_RESP, f"b={mon.b_of(2)}"
     dut._log.info("CHK-LEAK-CONFINED: clean bucket still terminates during isolation")
 
     # ...but the leaked bucket (id=3 shares LSB with the dead id=1) stalls at

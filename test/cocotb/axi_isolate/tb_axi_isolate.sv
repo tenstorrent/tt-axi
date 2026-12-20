@@ -10,8 +10,9 @@
 
 /** @brief Exposes a simulator-friendly isolate harness for Cocotb tests. */
 module tb_axi_isolate #(
-    parameter int unsigned NUM_PENDING = 4,
-    parameter int unsigned DATA_WIDTH  = 32
+    parameter int unsigned    NUM_PENDING    = 4,
+    parameter int unsigned    DATA_WIDTH     = 32,
+    parameter axi_pkg::resp_t TERMINATE_RESP = axi_pkg::RESP_SLVERR
 );
 
     localparam int unsigned ADDR_WIDTH = 32;
@@ -160,15 +161,16 @@ module tb_axi_isolate #(
     end
 
     axi_isolate #(
-        .NumPending           ( NUM_PENDING ),
-        .TerminateTransaction ( 1'b1        ),
-        .AtopSupport          ( 1'b1        ),
-        .AxiAddrWidth         ( ADDR_WIDTH  ),
-        .AxiDataWidth         ( DATA_WIDTH  ),
-        .AxiIdWidth           ( ID_WIDTH    ),
-        .AxiUserWidth         ( USER_WIDTH  ),
-        .axi_req_t            ( axi_req_t   ),
-        .axi_resp_t           ( axi_resp_t  )
+        .NumPending           ( NUM_PENDING    ),
+        .TerminateTransaction ( 1'b1           ),
+        .TerminateResp        ( TERMINATE_RESP ),
+        .AtopSupport          ( 1'b1           ),
+        .AxiAddrWidth         ( ADDR_WIDTH     ),
+        .AxiDataWidth         ( DATA_WIDTH     ),
+        .AxiIdWidth           ( ID_WIDTH       ),
+        .AxiUserWidth         ( USER_WIDTH     ),
+        .axi_req_t            ( axi_req_t      ),
+        .axi_resp_t           ( axi_resp_t     )
     ) u_dut (
         .clk_i,
         .rst_ni,
@@ -191,8 +193,10 @@ module tb_axi_isolate #(
     logic [3:0] obs_pending_w;
     logic [3:0] obs_pending_ar;
     logic       obs_flush_active;
+    logic [1:0] obs_terminate_resp;
 
     assign obs_flush_active = u_dut.flush_active;
+    assign obs_terminate_resp = TERMINATE_RESP;
     assign obs_sel_aw     = u_dut.g_terminate.sel_aw_q;
     assign obs_sel_ar     = u_dut.g_terminate.sel_ar_q;
     assign obs_state_aw   = u_dut.i_axi_isolate.state_aw_q;

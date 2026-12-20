@@ -12,10 +12,10 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
     ST_DRAIN,
+    TERMINATE_RESP,
     dbg,
     issue_aw,
     issue_read,
@@ -65,14 +65,14 @@ async def test_slverr_during_drain(dut):
     await issue_write(dut, 0x0000_3000, [0xD00D_0002], txn_id=4)
     await wait_until(dut, lambda: len(mon.b_of(4)) == 1, 20, "SLVERR B during drain")
     b4 = mon.b_of(4)[0]
-    assert b4["resp"] == AXI_RESP_SLVERR and b4["isolated"] == 0, f"b_events={mon.b_events}"
+    assert b4["resp"] == TERMINATE_RESP and b4["isolated"] == 0, f"b_events={mon.b_events}"
     assert slave.aw_count == 1, f"drain-window write leaked downstream; {dbg(dut)}"
     dut._log.info("CHK-SLVERR-WRITE-DURING-DRAIN: SLVERR B delivered while draining")
 
     await issue_read(dut, 0x0000_4000, txn_id=5, num_beats=2)
     await wait_until(dut, lambda: len(mon.r_of(5)) == 2, 20, "SLVERR R burst during drain")
     beats = mon.r_of(5)
-    assert all(b["resp"] == AXI_RESP_SLVERR and b["data"] == ISOLATE_ERROR_DATA for b in beats)
+    assert all(b["resp"] == TERMINATE_RESP and b["data"] == ISOLATE_ERROR_DATA for b in beats)
     assert all(b["isolated"] == 0 for b in beats), f"r beats={beats}"
     assert slave.ar_count == 1, f"drain-window read leaked downstream; {dbg(dut)}"
     dut._log.info("CHK-SLVERR-READ-DURING-DRAIN: SLVERR R burst delivered while draining")
@@ -152,7 +152,7 @@ async def test_w_interlock_midburst_drain(dut):
     await wait_until(dut, lambda: len(mon.b_of(4)) == 1, 20,
                      "SLVERR B for the drain-window write")
     b4 = mon.b_of(4)[0]
-    assert b4["resp"] == AXI_RESP_SLVERR and b4["isolated"] == 0, f"b_events={mon.b_events}"
+    assert b4["resp"] == TERMINATE_RESP and b4["isolated"] == 0, f"b_events={mon.b_events}"
     assert slave.aw_count == 1, f"drain-window write leaked downstream; {dbg(dut)}"
     dut._log.info("CHK-INTERLOCK-SLVERR: held write terminated during drain, none leaked")
 
@@ -202,7 +202,7 @@ async def test_same_id_hash_write_during_drain(dut):
     await wc_task
     await wait_until(dut, lambda: len(mon.b_of(3)) == 1, 30,
                      "SLVERR B for the colliding-ID write")
-    assert mon.b_of(3)[0]["resp"] == AXI_RESP_SLVERR
+    assert mon.b_of(3)[0]["resp"] == TERMINATE_RESP
     assert slave.aw_count == 1
     dut._log.info("CHK-IDHASH-COLLISION-RESOLVES: held write SLVERRed after B, no deadlock")
 
@@ -244,7 +244,7 @@ async def test_w_before_aw_during_drain(dut):
     await w2_task
     await wait_until(dut, lambda: len(mon.b_of(4)) == 1, 20, "SLVERR B for the W-first write")
     b4 = mon.b_of(4)[0]
-    assert b4["resp"] == AXI_RESP_SLVERR and b4["isolated"] == 0, f"b_events={mon.b_events}"
+    assert b4["resp"] == TERMINATE_RESP and b4["isolated"] == 0, f"b_events={mon.b_events}"
     assert slave.aw_count == 1 and len(slave.w_beats) == 1, (
         f"W-first write leaked downstream; {dbg(dut)}"
     )

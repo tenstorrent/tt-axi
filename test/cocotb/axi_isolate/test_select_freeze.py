@@ -11,9 +11,9 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
+    TERMINATE_RESP,
     ar_unaccepted,
     aw_unaccepted,
     dbg,
@@ -68,7 +68,7 @@ async def test_sel_aw_frozen_while_unaccepted(dut):
     await issue_read(dut, 0x0000_2000, txn_id=7, num_beats=1)
     await wait_until(dut, lambda: len(mon.r_of(7)) == 1, 20, "SLVERR R during AW freeze")
     r7 = mon.r_of(7)[0]
-    assert r7["resp"] == AXI_RESP_SLVERR and r7["data"] == ISOLATE_ERROR_DATA
+    assert r7["resp"] == TERMINATE_RESP and r7["data"] == ISOLATE_ERROR_DATA
     assert r7["isolated"] == 0 and slave.ar_count == 0
     dut._log.info("CHK-SEL-DIVERGENCE: read SLVERRed while the AW select stayed frozen")
 
@@ -94,7 +94,7 @@ async def test_sel_aw_frozen_while_unaccepted(dut):
     await wait_until(dut, lambda: dut.isolated_o.value == 1, 10, "isolation after freeze drain")
     await issue_write(dut, 0x0000_3000, [0xF00D_0002], txn_id=3)
     await wait_until(dut, lambda: len(mon.b_of(3)) == 1, 20, "B for post-freeze write")
-    assert mon.b_of(3)[0]["resp"] == AXI_RESP_SLVERR
+    assert mon.b_of(3)[0]["resp"] == TERMINATE_RESP
     assert slave.aw_count == 1
     dut._log.info("CHK-POST-FREEZE-SLVERR: next write SLVERRed once select took effect")
 
@@ -138,7 +138,7 @@ async def test_sel_ar_frozen_while_unaccepted(dut):
     await issue_write(dut, 0x0000_4000, [0xF00D_0007], txn_id=7)
     await wait_until(dut, lambda: len(mon.b_of(7)) == 1, 20, "SLVERR B during AR freeze")
     b7 = mon.b_of(7)[0]
-    assert b7["resp"] == AXI_RESP_SLVERR
+    assert b7["resp"] == TERMINATE_RESP
     assert b7["isolated"] == 0 and slave.aw_count == 0
     dut._log.info("CHK-SEL-DIVERGENCE-AR: write SLVERRed while the AR select stayed frozen")
 
@@ -165,7 +165,7 @@ async def test_sel_ar_frozen_while_unaccepted(dut):
     await wait_until(dut, lambda: dut.isolated_o.value == 1, 10, "isolation after freeze drain")
     await issue_read(dut, 0x0000_2000, txn_id=4, num_beats=1)
     await wait_until(dut, lambda: len(mon.r_of(4)) == 1, 20, "R for post-freeze read")
-    assert mon.r_of(4)[0]["resp"] == AXI_RESP_SLVERR
+    assert mon.r_of(4)[0]["resp"] == TERMINATE_RESP
     assert mon.r_of(4)[0]["data"] == ISOLATE_ERROR_DATA
     assert slave.ar_count == 1
     dut._log.info("CHK-POST-FREEZE-SLVERR-READ: next read SLVERRed once select took effect")

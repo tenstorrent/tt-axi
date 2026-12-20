@@ -10,8 +10,9 @@
 
 /** @brief Exposes a simulator-friendly lite-isolate harness for Cocotb tests. */
 module tb_axi_lite_isolate #(
-    parameter int unsigned NUM_PENDING = 4,
-    parameter int unsigned DATA_WIDTH  = 32
+    parameter int unsigned    NUM_PENDING    = 4,
+    parameter int unsigned    DATA_WIDTH     = 32,
+    parameter axi_pkg::resp_t TERMINATE_RESP = axi_pkg::RESP_SLVERR
 );
 
     localparam int unsigned ADDR_WIDTH = 32;
@@ -119,6 +120,7 @@ module tb_axi_lite_isolate #(
     axi_lite_isolate #(
         .NumPending           ( NUM_PENDING     ),
         .TerminateTransaction ( 1'b1            ),
+        .TerminateResp        ( TERMINATE_RESP  ),
         .AxiAddrWidth         ( ADDR_WIDTH      ),
         .AxiDataWidth         ( DATA_WIDTH      ),
         .axi_lite_req_t       ( axi_lite_req_t  ),
@@ -126,7 +128,6 @@ module tb_axi_lite_isolate #(
     ) u_dut (
         .clk_i,
         .rst_ni,
-        .test_i     ( 1'b0     ),
         .slv_req_i  ( slv_req  ),
         .slv_resp_o ( slv_resp ),
         .mst_req_o  ( mst_req  ),
@@ -144,6 +145,7 @@ module tb_axi_lite_isolate #(
     logic [3:0] obs_pending_aw;
     logic [3:0] obs_pending_w;
     logic [3:0] obs_pending_ar;
+    logic [1:0] obs_terminate_resp;
 
     assign obs_sel_aw     = u_dut.g_terminate.sel_aw_q;
     assign obs_sel_ar     = u_dut.g_terminate.sel_ar_q;
@@ -152,6 +154,7 @@ module tb_axi_lite_isolate #(
     assign obs_pending_aw = u_dut.pending_aw_q;
     assign obs_pending_w  = u_dut.pending_w_q;
     assign obs_pending_ar = u_dut.pending_ar_q;
+    assign obs_terminate_resp = TERMINATE_RESP;
 
     // The demux-INTERNAL presented-and-unaccepted condition: the exact
     // antecedent of the demux's own select-stability requirement.  This is
