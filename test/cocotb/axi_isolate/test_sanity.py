@@ -10,9 +10,9 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
+    TERMINATE_RESP,
     dbg,
     issue_read,
     issue_write,
@@ -52,14 +52,14 @@ async def test_passthrough_and_isolated_slverr(dut):
 
     await issue_write(dut, 0x0000_3000, [0xCAFE_1000], txn_id=3)
     await wait_until(dut, lambda: len(mon.b_events) == 2, 20, "B for isolated write")
-    assert mon.b_events[1]["resp"] == AXI_RESP_SLVERR and mon.b_events[1]["id"] == 3
+    assert mon.b_events[1]["resp"] == TERMINATE_RESP and mon.b_events[1]["id"] == 3
     assert slave.aw_count == 1, f"isolated write leaked downstream; {dbg(dut)}"
     dut._log.info("CHK-ISOLATED-WRITE-SLVERR: bresp=SLVERR with ID echo, nothing leaked")
 
     await issue_read(dut, 0x0000_4000, txn_id=4, num_beats=2)
     await wait_until(dut, lambda: len(mon.r_of(4)) == 2, 20, "R burst for isolated read")
     beats = mon.r_of(4)
-    assert all(b["resp"] == AXI_RESP_SLVERR for b in beats)
+    assert all(b["resp"] == TERMINATE_RESP for b in beats)
     assert all(b["data"] == ISOLATE_ERROR_DATA for b in beats), f"r beats={beats}"
     assert [b["last"] for b in beats] == [0, 1], f"r beats={beats}"
     assert slave.ar_count == 1

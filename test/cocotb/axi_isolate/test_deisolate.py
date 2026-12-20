@@ -19,10 +19,10 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
     ST_DRAIN,
+    TERMINATE_RESP,
     ar_unaccepted,
     aw_unaccepted,
     dbg,
@@ -92,8 +92,8 @@ async def test_deisolate_parked_aw_at_err(dut):
     await issue_w(dut, [0xDE15_0010])
     await wait_until(dut, lambda: len(mon.b_of(1)) == 1 and len(mon.b_of(3)) == 1, 30,
                      "both SLVERR responses")
-    assert mon.b_of(1)[0]["resp"] == AXI_RESP_SLVERR
-    assert mon.b_of(3)[0]["resp"] == AXI_RESP_SLVERR
+    assert mon.b_of(1)[0]["resp"] == TERMINATE_RESP
+    assert mon.b_of(3)[0]["resp"] == TERMINATE_RESP
     assert slave.aw_count == 0, f"parked write leaked downstream; {dbg(dut)}"
     assert len(slave.w_beats) == 0, f"W data leaked downstream: {slave.w_beats}"
     dut._log.info("CHK-PARKED-AW-SLVERRS: parked write terminated at the error slave")
@@ -150,8 +150,8 @@ async def test_deisolate_parked_ar_at_err(dut):
     except AssertionError:
         dut._log.error(f"r_events={mon.r_events} ar_count={slave.ar_count}")
         raise
-    assert mon.r_of(1)[0]["resp"] == AXI_RESP_SLVERR
-    assert mon.r_of(3)[0]["resp"] == AXI_RESP_SLVERR
+    assert mon.r_of(1)[0]["resp"] == TERMINATE_RESP
+    assert mon.r_of(3)[0]["resp"] == TERMINATE_RESP
     assert mon.r_of(3)[0]["data"] == ISOLATE_ERROR_DATA, (
         f"parked read returned non-SLVERR data: {mon.r_of(3)}"
     )

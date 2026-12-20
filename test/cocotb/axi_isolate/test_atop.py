@@ -17,8 +17,8 @@ from helpers import (
     ATOP_LOAD_ADD,
     ATOP_STORE_ADD,
     AXI_RESP_OKAY,
-    AXI_RESP_SLVERR,
     ST_DRAIN,
+    TERMINATE_RESP,
     dbg,
     issue_write,
     pending_ar,
@@ -81,8 +81,8 @@ async def test_atop_drain_credit(dut):
         30,
         "filtered ATOP responses",
     )
-    assert mon.b_of(5)[0]["resp"] == AXI_RESP_SLVERR
-    assert mon.r_of(5)[0]["resp"] == AXI_RESP_SLVERR and mon.r_of(5)[0]["last"] == 1
+    assert mon.b_of(5)[0]["resp"] == TERMINATE_RESP
+    assert mon.r_of(5)[0]["resp"] == TERMINATE_RESP and mon.r_of(5)[0]["last"] == 1
     assert slave.aw_count == 1
     dut._log.info("CHK-ISOLATED-ATOP-SLVERR: isolated atomic filtered with SLVERR B+R")
 
@@ -120,7 +120,7 @@ async def test_atop_store_no_credit(dut):
     # While isolated, a store is absorbed by the atop_filter: SLVERR B, no R.
     await issue_write(dut, 0x0000_2000, [0xA707_0004], txn_id=5, atop=ATOP_STORE_ADD)
     await wait_until(dut, lambda: len(mon.b_of(5)) == 1, 30, "filtered store B")
-    assert mon.b_of(5)[0]["resp"] == AXI_RESP_SLVERR
+    assert mon.b_of(5)[0]["resp"] == TERMINATE_RESP
     await ClockCycles(dut.clk_i, 10)
     assert len(mon.r_events) == 0, f"filtered store produced an R beat: {mon.r_events}"
     assert slave.aw_count == 1

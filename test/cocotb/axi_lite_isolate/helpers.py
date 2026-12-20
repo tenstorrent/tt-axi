@@ -33,6 +33,12 @@ from cocotb.triggers import (  # pyright: ignore[reportMissingImports]
 DATA_WIDTH = int(os.environ.get("DATA_WIDTH", "32"))
 AXI_RESP_OKAY = 0b00
 AXI_RESP_SLVERR = 0b10
+AXI_RESP_DECERR = 0b11
+# Response the bench is built to give terminated transactions; "SLVERR" in
+# test names and log tags stands for it.
+TERMINATE_RESP = {"SLVERR": AXI_RESP_SLVERR, "DECERR": AXI_RESP_DECERR}[
+    os.environ.get("TERMINATE_RESP", "SLVERR")
+]
 # The 32-bit marker repeats in every 32-bit lane of the data bus.
 ISOLATE_ERROR_DATA = int("1501A7ED" * (DATA_WIDTH // 32), 16)
 
@@ -315,6 +321,10 @@ async def setup(dut, deisolate: bool = True):
     assert len(dut.slv_r_data_o) == DATA_WIDTH, (
         f"DATA_WIDTH={DATA_WIDTH} but the bench was built with "
         f"{len(dut.slv_r_data_o)}-bit data"
+    )
+    assert int(dut.obs_terminate_resp.value) == TERMINATE_RESP, (
+        f"TERMINATE_RESP={TERMINATE_RESP} but the bench was built with "
+        f"{int(dut.obs_terminate_resp.value)}"
     )
     await settle(dut)
     dut.rst_ni.value = 0

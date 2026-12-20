@@ -32,9 +32,9 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import ClockCycles, RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
+    TERMINATE_RESP,
     issue_aw,
     issue_read,
     issue_w,
@@ -151,7 +151,7 @@ async def test_randomized_isolate_stress(dut):
         )
         downstream = sum(1 for r in slave.aw_records if r["id"] == tid)
         okay = sum(1 for e in b_events if e["resp"] == AXI_RESP_OKAY)
-        slverr = sum(1 for e in b_events if e["resp"] == AXI_RESP_SLVERR)
+        slverr = sum(1 for e in b_events if e["resp"] == TERMINATE_RESP)
         assert okay == downstream, (
             f"id={tid}: {okay} OKAY B but {downstream} AWs delivered downstream"
         )
@@ -176,7 +176,7 @@ async def test_randomized_isolate_stress(dut):
             f"id={tid}: {okay_lasts} OKAY R bursts but {ds_reads} ARs delivered downstream"
         )
         for e in r_events:
-            if e["resp"] == AXI_RESP_SLVERR:
+            if e["resp"] == TERMINATE_RESP:
                 assert e["data"] == ISOLATE_ERROR_DATA, f"id={tid}: SLVERR beat without marker: {e}"
 
     # Every W beat the downstream saw belongs to a delivered write: no W
@@ -197,7 +197,7 @@ async def test_randomized_isolate_stress(dut):
     # routes on BOTH channels, or every check above about isolation is
     # vacuously satisfied by an all-downstream (or all-terminated) run.
     total_okay_r = sum(1 for e in mon.r_events if e["last"] and e["resp"] == AXI_RESP_OKAY)
-    total_slverr_r = sum(1 for e in mon.r_events if e["resp"] == AXI_RESP_SLVERR)
+    total_slverr_r = sum(1 for e in mon.r_events if e["resp"] == TERMINATE_RESP)
     assert total_okay_w > 0 and total_slverr_w > 0, (
         f"write coverage floor not met: {total_okay_w} OKAY / {total_slverr_w} SLVERR"
     )

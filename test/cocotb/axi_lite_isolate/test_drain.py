@@ -16,10 +16,10 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
     ST_DRAIN,
+    TERMINATE_RESP,
     dbg,
     issue_aw,
     issue_read,
@@ -90,10 +90,10 @@ async def test_slverr_during_drain(dut):
         30,
         "all responses after release",
     )
-    assert [e["resp"] for e in mon.b_events] == [AXI_RESP_OKAY, AXI_RESP_SLVERR], (
+    assert [e["resp"] for e in mon.b_events] == [AXI_RESP_OKAY, TERMINATE_RESP], (
         f"b_events={mon.b_events}"
     )
-    assert [e["resp"] for e in mon.r_events] == [AXI_RESP_OKAY, AXI_RESP_SLVERR], (
+    assert [e["resp"] for e in mon.r_events] == [AXI_RESP_OKAY, TERMINATE_RESP], (
         f"r_events={mon.r_events}"
     )
     assert mon.r_events[0]["data"] == rdata_for(0x0000_2000)
@@ -144,7 +144,7 @@ async def test_w_lags_aw_into_drain(dut):
 
     slave.release_b = True
     await wait_until(dut, lambda: len(mon.b_events) == 2, 30, "both B responses")
-    assert [e["resp"] for e in mon.b_events] == [AXI_RESP_OKAY, AXI_RESP_SLVERR], (
+    assert [e["resp"] for e in mon.b_events] == [AXI_RESP_OKAY, TERMINATE_RESP], (
         f"b_events={mon.b_events}"
     )
     await wait_until(dut, lambda: dut.isolated_o.value == 1, 10, "isolation after drain")
@@ -190,7 +190,7 @@ async def test_w_before_aw_during_drain(dut):
 
     slave.release_b = True
     await wait_until(dut, lambda: len(mon.b_events) == 2, 30, "both B responses")
-    assert [e["resp"] for e in mon.b_events] == [AXI_RESP_OKAY, AXI_RESP_SLVERR], (
+    assert [e["resp"] for e in mon.b_events] == [AXI_RESP_OKAY, TERMINATE_RESP], (
         f"b_events={mon.b_events}"
     )
     await wait_until(dut, lambda: dut.isolated_o.value == 1, 10, "isolation after drain")

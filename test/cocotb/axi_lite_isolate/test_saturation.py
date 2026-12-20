@@ -22,7 +22,6 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import ReadOnly, RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
     DEMUX_MAX_R,
@@ -30,6 +29,7 @@ from helpers import (
     INNER_PENDING,
     ST_DRAIN,
     ST_NORMAL,
+    TERMINATE_RESP,
     ar_unaccepted,
     aw_unaccepted,
     dbg,
@@ -133,7 +133,7 @@ async def test_aw_gate_closes_before_inner_saturates(dut):
     await wait_until(dut, lambda: len(mon.b_events) == DEMUX_MAX_W + 1, 80,
                      "all nine B responses")
     assert [e["resp"] for e in mon.b_events] == [AXI_RESP_OKAY] * DEMUX_MAX_W + [
-        AXI_RESP_SLVERR
+        TERMINATE_RESP
     ], f"b_events={mon.b_events}"
     assert slave.aw_count == DEMUX_MAX_W, f"stalled write leaked; {dbg(dut)}"
     await wait_until(dut, lambda: dut.isolated_o.value == 1, 20, "isolation after drain")
@@ -202,7 +202,7 @@ async def test_ar_gate_closes_before_inner_saturates(dut):
         ev = mon.r_events[i]
         assert ev["resp"] == AXI_RESP_OKAY, f"r_events={mon.r_events}"
         assert ev["data"] == rdata_for(0x0000_1000 + 0x100 * i), f"r_events={mon.r_events}"
-    assert mon.r_events[DEMUX_MAX_R]["resp"] == AXI_RESP_SLVERR, f"r_events={mon.r_events}"
+    assert mon.r_events[DEMUX_MAX_R]["resp"] == TERMINATE_RESP, f"r_events={mon.r_events}"
     assert mon.r_events[DEMUX_MAX_R]["data"] == ISOLATE_ERROR_DATA
     assert slave.ar_count == DEMUX_MAX_R, f"stalled read leaked; {dbg(dut)}"
     await wait_until(dut, lambda: dut.isolated_o.value == 1, 20, "isolation after drain")

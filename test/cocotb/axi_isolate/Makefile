@@ -20,7 +20,13 @@ SIM ?= vcs
 WAVES ?= 0
 DATA_WIDTH ?= 32
 export DATA_WIDTH
-SIM_BUILD := sim_build_dw$(DATA_WIDTH)
+TERMINATE_RESP ?= SLVERR
+export TERMINATE_RESP
+TERMINATE_RESP_CODE := $(if $(filter SLVERR,$(TERMINATE_RESP)),2,$(if $(filter DECERR,$(TERMINATE_RESP)),3))
+ifeq ($(TERMINATE_RESP_CODE),)
+  $(error TERMINATE_RESP must be SLVERR or DECERR, got '$(TERMINATE_RESP)')
+endif
+SIM_BUILD := sim_build_dw$(DATA_WIDTH)_$(TERMINATE_RESP)
 TOPLEVEL_LANG = verilog
 TOPLEVEL = tb_axi_isolate
 # One module per topic; helpers.py is shared. Cocotb runs them in list order.
@@ -60,6 +66,7 @@ ifeq ($(SIM),vcs)
   COMPILE_ARGS += -sverilog -timescale=1ns/1ps -full64 +vcs+lic+wait
   COMPILE_ARGS += -lca +rad -kdb +nospecify -debug_access+all
   COMPILE_ARGS += -pvalue+$(TOPLEVEL).DATA_WIDTH=$(DATA_WIDTH)
+  COMPILE_ARGS += -pvalue+$(TOPLEVEL).TERMINATE_RESP=$(TERMINATE_RESP_CODE)
   ifeq ($(WAVES),1)
     SIM_ARGS += +waves
   endif
@@ -68,6 +75,7 @@ else ifeq ($(SIM),verilator)
   EXTRA_ARGS += -f $(FILELIST)
   EXTRA_ARGS += --timing --trace --trace-structs
   EXTRA_ARGS += -GDATA_WIDTH=$(DATA_WIDTH)
+  EXTRA_ARGS += -GTERMINATE_RESP=$(TERMINATE_RESP_CODE)
   EXTRA_ARGS += --Wno-UNUSEDSIGNAL --Wno-WIDTH --Wno-PINCONNECTEMPTY --Wno-CASEINCOMPLETE
 endif
 

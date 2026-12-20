@@ -39,9 +39,9 @@ import cocotb  # pyright: ignore[reportMissingImports]
 from cocotb.triggers import ClockCycles, RisingEdge  # pyright: ignore[reportMissingImports]
 
 from helpers import (
-    AXI_RESP_SLVERR,
     AXI_RESP_OKAY,
     ISOLATE_ERROR_DATA,
+    TERMINATE_RESP,
     issue_aw,
     issue_read,
     issue_w,
@@ -152,7 +152,7 @@ async def test_randomized_isolate_stress(dut):
 
     delivered_w = [i for i, e in enumerate(mon.b_events) if e["resp"] == AXI_RESP_OKAY]
     for i, e in enumerate(mon.b_events):
-        assert e["resp"] in (AXI_RESP_OKAY, AXI_RESP_SLVERR), f"write {i}: bresp={e}"
+        assert e["resp"] in (AXI_RESP_OKAY, TERMINATE_RESP), f"write {i}: bresp={e}"
     assert slave.aw_addrs == [writes[i]["addr"] for i in delivered_w], (
         f"downstream AW sequence does not match the OKAY writes: "
         f"{[hex(a) for a in slave.aw_addrs]}"
@@ -171,7 +171,7 @@ async def test_randomized_isolate_stress(dut):
         if e["resp"] == AXI_RESP_OKAY:
             assert e["data"] == rdata_for(reads[j]["addr"]), f"read {j}: {e}"
         else:
-            assert e["resp"] == AXI_RESP_SLVERR, f"read {j}: rresp={e}"
+            assert e["resp"] == TERMINATE_RESP, f"read {j}: rresp={e}"
             assert e["data"] == ISOLATE_ERROR_DATA, f"read {j}: SLVERR without marker: {e}"
 
     # Continuous invariant: an OKAY response only exists on the downstream
