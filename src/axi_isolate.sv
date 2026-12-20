@@ -198,6 +198,7 @@ module axi_isolate #(
       .RespWidth   ( AxiDataWidth         ),
       .RespData    ( IsolateErrorData     ),
       .ATOPs       ( AtopSupport          ),
+      .AtopResp    ( TerminateResp        ),
       .MaxTrans    ( 1                    )
     ) i_axi_err_slv (
       .clk_i,
