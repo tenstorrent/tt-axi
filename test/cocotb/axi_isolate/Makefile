@@ -39,15 +39,15 @@ VERILOG_SOURCES += $(CURDIR)/tb_axi_isolate.sv
 # avoid re-running tests against a stale executable after an RTL edit.
 RTL_SOURCES := \
 	$(AXI_ROOT)/src/axi_pkg.sv \
-	$(CC_ROOT)/src/cf_math_pkg.sv \
-	$(CC_ROOT)/src/spill_register_flushable.sv \
-	$(CC_ROOT)/src/spill_register.sv \
-	$(CC_ROOT)/src/fifo_v3.sv \
-	$(CC_ROOT)/src/delta_counter.sv \
-	$(CC_ROOT)/src/counter.sv \
-	$(CC_ROOT)/src/lzc.sv \
-	$(CC_ROOT)/src/rr_arb_tree.sv \
-	$(CC_ROOT)/src/stream_register.sv \
+	$(CC_ROOT)/src/cc_pkg.sv \
+	$(CC_ROOT)/src/cc_spill_register_flushable.sv \
+	$(CC_ROOT)/src/cc_spill_register.sv \
+	$(CC_ROOT)/src/cc_fifo.sv \
+	$(CC_ROOT)/src/cc_delta_counter.sv \
+	$(CC_ROOT)/src/cc_counter.sv \
+	$(CC_ROOT)/src/cc_lzc.sv \
+	$(CC_ROOT)/src/cc_rr_arb_tree.sv \
+	$(CC_ROOT)/src/cc_stream_register.sv \
 	$(AXI_ROOT)/src/axi_demux_id_counters.sv \
 	$(AXI_ROOT)/src/axi_demux_simple.sv \
 	$(AXI_ROOT)/src/axi_demux.sv \

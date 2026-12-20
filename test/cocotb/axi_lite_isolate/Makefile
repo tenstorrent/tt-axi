@@ -39,9 +39,10 @@ VERILOG_SOURCES += $(CURDIR)/tb_axi_lite_isolate.sv
 # avoid re-running tests against a stale executable after an RTL edit.
 RTL_SOURCES := \
 	$(AXI_ROOT)/src/axi_pkg.sv \
-	$(CC_ROOT)/src/spill_register_flushable.sv \
-	$(CC_ROOT)/src/spill_register.sv \
-	$(CC_ROOT)/src/fifo_v3.sv \
+	$(CC_ROOT)/src/cc_pkg.sv \
+	$(CC_ROOT)/src/cc_spill_register_flushable.sv \
+	$(CC_ROOT)/src/cc_spill_register.sv \
+	$(CC_ROOT)/src/cc_fifo.sv \
 	$(AXI_ROOT)/src/axi_intf.sv \
 	$(AXI_ROOT)/src/axi_lite_demux.sv \
 	$(AXI_ROOT)/src/axi_lite_isolate.sv
