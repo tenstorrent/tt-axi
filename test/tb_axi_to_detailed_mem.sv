@@ -11,8 +11,7 @@
 
 /// Check write response aggregation across banks and beats, including empty strobes.
 module tb_axi_to_detailed_mem #(
-  parameter bit TbHideStrb = 1'b0,
-  parameter bit TbSpillB   = 1'b0
+  parameter bit TbHideStrb = 1'b0
 );
   typedef logic [31:0] addr_t;
   typedef logic [31:0] data_t;
@@ -42,8 +41,7 @@ module tb_axi_to_detailed_mem #(
     .DataWidth  ( $bits(data_t) ),
     .IdWidth    ( $bits(id_t)   ),
     .NumBanks   ( 2             ),
-    .HideStrb   ( TbHideStrb    ),
-    .SpillB     ( TbSpillB      )
+    .HideStrb   ( TbHideStrb    )
   ) dut (
     .clk_i        ( clk        ),
     .rst_ni       ( rst_n      ),
@@ -184,7 +182,7 @@ module tb_axi_to_detailed_mem #(
     check_write(1'b1, '{4'h2, 4'h8},             2'b11, 2'b01, axi_pkg::RESP_SLVERR);
     check_write(1'b1, '{4'hf},                   2'b11, 2'b00, axi_pkg::RESP_EXOKAY);
     check_write(1'b0, '{4'hf},                   2'b11, 2'b00, axi_pkg::RESP_OKAY);
-    $display("Passed write response checks (HideStrb=%b, SpillB=%b)", TbHideStrb, TbSpillB);
+    $display("Passed write response checks (HideStrb=%b)", TbHideStrb);
     $finish;
   end
 
